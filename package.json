@@ -1,0 +1,10 @@
+{
+  "name": "benchmark-language-race",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "benchmark": "node ./scripts/benchmark-runner.mjs",
+    "serve": "node ./scripts/dev-server.mjs"
+  }
+}

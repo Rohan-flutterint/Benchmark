@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Language Benchmark Race</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">Benchmark Visualization</p>
+        <h1>Local language benchmarks, rebuilt as our own speed race.</h1>
+        <p class="hero-copy">
+          Inspired by the lane animation feel of the reference project, but
+          built from scratch in plain JavaScript. We compile and run the
+          toolchains installed on this machine, export CSV/JSON, and animate
+          the measured results in the browser.
+        </p>
+      </section>
+
+      <section class="board">
+        <header class="board-header">
+          <div>
+            <p class="eyebrow">Language Race</p>
+            <h2>Local compiler speed comparison</h2>
+            <p class="subcopy">
+              Real local benchmark runs generated from this machine. The UI
+              reads the same dataset you can open in CSV.
+            </p>
+          </div>
+
+          <div class="controls">
+            <button id="generateButton" type="button">Generate Data</button>
+            <button id="pauseButton" type="button">Pause</button>
+            <button id="restartButton" type="button">Restart</button>
+            <button id="depthButton" type="button">Depth x1.0</button>
+          </div>
+        </header>
+
+        <section class="dataset-modes-panel">
+          <div class="dataset-modes-copy">
+            <h3>Dataset Modes</h3>
+            <p id="datasetModeHint">
+              Switching between local and sample data sources.
+            </p>
+          </div>
+
+          <div class="dataset-modes-grid">
+            <div class="mode-group">
+              <div class="mode-group-head">
+                <span class="mode-label">Dataset Source</span>
+                <span class="mode-caption">Choose what the UI reads</span>
+              </div>
+              <div
+                id="datasetSourcePicker"
+                class="mode-picker"
+                role="radiogroup"
+                aria-label="Dataset source"
+              ></div>
+            </div>
+
+            <div class="mode-group">
+              <div class="mode-group-head">
+                <span class="mode-label">Generate Scope</span>
+                <span class="mode-caption">Choose what Generate Data runs</span>
+              </div>
+              <div
+                id="generationScopePicker"
+                class="mode-picker"
+                role="radiogroup"
+                aria-label="Generation scope"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="picker-panel">
+          <div class="picker-copy">
+            <h3>Benchmarks</h3>
+            <p id="datasetSummary">
+              Loading local benchmark dataset...
+            </p>
+            <p id="toolchainSummary" class="toolchain-summary">
+              Checking installed toolchains...
+            </p>
+          </div>
+          <div class="benchmark-browser">
+            <article id="benchmarkFocus" class="benchmark-focus"></article>
+            <div
+              id="benchmarkPicker"
+              class="benchmark-picker"
+              role="radiogroup"
+              aria-label="Benchmark selector"
+            ></div>
+          </div>
+        </section>
+
+        <section class="progress-panel">
+          <div class="section-head">
+            <h3>Generation Progress</h3>
+            <p id="generationHeadline">Idle and ready to regenerate data</p>
+          </div>
+
+          <div class="progress-grid">
+            <article class="progress-card">
+              <div class="progress-card-top">
+                <span class="progress-label">Suite</span>
+                <strong id="suiteProgressText">0 / 0 benchmarks</strong>
+              </div>
+              <div class="progress-bar"><span id="suiteProgressBar"></span></div>
+            </article>
+
+            <article class="progress-card">
+              <div class="progress-card-top">
+                <span class="progress-label">Language Jobs</span>
+                <strong id="languageProgressText">0 / 0 complete</strong>
+              </div>
+              <div class="progress-bar"><span id="languageProgressBar"></span></div>
+            </article>
+
+            <article class="progress-card">
+              <div class="progress-card-top">
+                <span class="progress-label">Current Benchmark</span>
+                <strong id="currentBenchmarkText">Waiting to start</strong>
+              </div>
+              <p id="currentLanguageText" class="progress-subcopy">
+                No active language jobs
+              </p>
+            </article>
+
+            <article class="progress-card">
+              <div class="progress-card-top">
+                <span class="progress-label">Runner</span>
+                <strong id="runnerStatsText">Top-20 local run</strong>
+              </div>
+              <p id="generationTimingText" class="progress-subcopy">
+                Polling the local benchmark server
+              </p>
+            </article>
+          </div>
+
+          <div class="progress-events-panel">
+            <div class="progress-events-head">
+              <span class="progress-label">Recent Events</span>
+              <span id="progressEventCount" class="progress-event-count">0 updates</span>
+            </div>
+            <div id="progressEvents" class="progress-events"></div>
+          </div>
+        </section>
+
+        <section class="metric-panel">
+          <div class="metric-copy">
+            <h3>Race Metric</h3>
+            <p id="metricModeHint">
+              Ranking languages by mean runtime for the selected benchmark.
+            </p>
+          </div>
+          <div
+            id="raceMetricPicker"
+            class="metric-picker"
+            role="radiogroup"
+            aria-label="Race metric"
+          ></div>
+        </section>
+
+        <section class="filter-panel">
+          <div class="filter-copy">
+            <h3>Language Filter</h3>
+            <p id="languageFilterHint">
+              Showing all measured languages for the selected benchmark.
+            </p>
+          </div>
+          <div
+            id="languageFilterPicker"
+            class="filter-picker"
+            role="radiogroup"
+            aria-label="Language filter"
+          ></div>
+        </section>
+
+        <section class="io-panel">
+          <div class="io-copy">
+            <h3>Import / Export</h3>
+            <p id="ioHint">
+              Download the current dataset or load a previous JSON snapshot into the UI.
+            </p>
+          </div>
+          <div class="io-actions">
+            <button id="downloadJsonButton" type="button">Download JSON</button>
+            <button id="downloadCsvButton" type="button">Download CSV</button>
+            <button id="importJsonButton" type="button">Load JSON Dataset</button>
+            <input
+              id="importJsonInput"
+              type="file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+        </section>
+
+        <div class="content-grid">
+          <aside class="leaderboard">
+            <div class="section-head">
+              <h3>Leaderboard</h3>
+              <p id="leaderboardHint">Fastest to slowest</p>
+            </div>
+            <div id="leaderboardRows" class="leaderboard-rows"></div>
+          </aside>
+
+          <section class="race-panel">
+            <div class="section-head">
+              <h3>Race View</h3>
+              <p id="statusText">Running with depth pulse enabled</p>
+            </div>
+
+            <div class="canvas-shell">
+              <div class="track-labels">
+                <span id="trackStartLabel">Start</span>
+                <span id="trackFinishLabel">Finish</span>
+              </div>
+              <canvas id="raceCanvas" width="920" height="1080"></canvas>
+              <div class="canvas-note" id="canvasNote">
+                Motion is normalized from measured local runtime so every
+                language stays readable on screen.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="notes">
+          <p>
+            Dataset: locally generated compile-and-run benchmarks for the
+            toolchains currently installed on this machine.
+          </p>
+          <p>
+            Output files: `data/benchmark-results.json` for the UI and
+            `data/benchmark-results.csv` for spreadsheets and Excel.
+          </p>
+        </footer>
+      </section>
+    </main>
+
+    <script src="./data/benchmark-results.js"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>
